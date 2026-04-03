@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>LUXE</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system, sans-serif;}
+body{background:#0a0a0a;color:#fff;overflow-x:hidden}
+
+/* NAV */
+nav{
+position:fixed;width:100%;
+display:flex;justify-content:space-between;
+padding:20px 40px;
+background:rgba(0,0,0,0.7);
+backdrop-filter:blur(10px);
+border-bottom:1px solid #222;
+z-index:1000;
+}
+.logo{font-weight:600;color:#d4af37;font-size:20px}
+
+/* HERO */
+.hero{
+height:100vh;
+display:flex;flex-direction:column;
+justify-content:center;align-items:center;
+text-align:center;
+}
+.hero h1{
+font-size:60px;
+letter-spacing:-1px;
+}
+.hero p{
+color:#aaa;
+margin:15px 0;
+}
+.btn{
+background:#d4af37;
+padding:12px 28px;
+border:none;
+border-radius:30px;
+cursor:pointer;
+font-weight:500;
+transition:.3s;
+}
+.btn:hover{transform:scale(1.05)}
+
+/* SECTION */
+.section{
+padding:120px 40px;
+text-align:center;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:25px;
+margin-top:40px;
+}
+
+/* CARD */
+.card{
+background:#111;
+padding:25px;
+border-radius:20px;
+transition:.4s;
+opacity:0;
+transform:translateY(40px);
+}
+.card.show{
+opacity:1;
+transform:translateY(0);
+}
+.card:hover{
+transform:translateY(-5px) scale(1.02);
+box-shadow:0 20px 50px rgba(0,0,0,0.6);
+}
+.price{color:#d4af37;margin:10px 0}
+
+/* FOOTER */
+footer{
+text-align:center;
+padding:40px;
+color:#777;
+}
+
+/* INPUT */
+input{
+padding:10px;
+border-radius:10px;
+border:none;
+margin:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+<div class="logo">LUXE</div>
+<div>🛒 <span id="cartCount">0</span></div>
+</nav>
+
+<section class="hero">
+<h1>Designed to Impress</h1>
+<p>Minimal. Powerful. Timeless.</p>
+<button class="btn" onclick="scrollToShop()">Explore</button>
+</section>
+
+<section class="section" id="shop">
+<h2>Collection</h2>
+<div class="grid" id="grid"></div>
+<br>
+<button class="btn" onclick="checkout()">Checkout</button>
+</section>
+
+<section class="section">
+<h2>Add Product</h2>
+<input id="name" placeholder="Product name">
+<input id="price" placeholder="Price">
+<br>
+<button class="btn" onclick="addProduct()">Add</button>
+</section>
+
+<footer>© 2026 LUXE</footer>
+
+<script>
+
+/* DATA */
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+/* INIT */
+updateCart();
+render();
+
+/* RENDER */
+function render(){
+grid.innerHTML="";
+products.forEach((p,i)=>{
+grid.innerHTML+=`
+<div class="card">
+<h3>${p.name}</h3>
+<p class="price">₹${p.price}</p>
+<button class="btn" onclick="add(${p.price})">Add to Cart</button>
+</div>`;
+});
+animate();
+}
+
+/* ADD PRODUCT */
+function addProduct(){
+let n=name.value;
+let p=parseInt(price.value);
+
+if(!n || !p){alert("Enter details");return;}
+
+products.push({name:n,price:p});
+localStorage.setItem("products",JSON.stringify(products));
+
+name.value="";price.value="";
+render();
+}
+
+/* CART */
+function add(price){
+cart.push(price);
+localStorage.setItem("cart",JSON.stringify(cart));
+updateCart();
+}
+
+function updateCart(){
+cartCount.innerText=cart.length;
+}
+
+/* CHECKOUT */
+function checkout(){
+if(cart.length==0){alert("Cart empty");return;}
+
+alert("Order placed ✨");
+cart=[];
+localStorage.removeItem("cart");
+updateCart();
+}
+
+/* SCROLL */
+function scrollToShop(){
+document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+}
+
+/* ANIMATION */
+function animate(){
+setTimeout(()=>{
+document.querySelectorAll(".card").forEach((c,i)=>{
+setTimeout(()=>c.classList.add("show"),i*120);
+});
+},100);
+}
+
+</script>
+
+</body>
+</html>
